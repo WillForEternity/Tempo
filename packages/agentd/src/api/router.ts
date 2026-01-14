@@ -12,6 +12,7 @@ import type {
   UserIntent,
   PROptions,
 } from '@tempo/shared';
+import { getClaudeMdGenerator } from '../core/claude-md-generator.js';
 
 export function createApiRouter(daemon: Daemon): Router {
   const router = Router();
@@ -41,6 +42,22 @@ export function createApiRouter(daemon: Daemon): Router {
         worktreePath = result.worktreePath;
         branch = result.branch;
         isMainWorktree = false;
+
+        // Generate CLAUDE.md for Claude Code context
+        try {
+          const generator = getClaudeMdGenerator();
+          await generator.writeToWorktree(worktreePath, {
+            sessionName: body.name,
+            task: body.task,
+            branch: result.branch,
+            worktreePath: result.worktreePath,
+            repoRoot: body.repoPath,
+            baseBranch: result.baseBranch,
+          });
+        } catch (claudeMdError) {
+          console.warn('[router] Failed to generate CLAUDE.md:', claudeMdError);
+          // Non-fatal: continue even if CLAUDE.md generation fails
+        }
 
         // Emit worktree created event
         daemon.events.append({
@@ -506,6 +523,21 @@ export function createApiRouter(daemon: Daemon): Router {
           baseBranch: plan.intent.baseBranch,
         });
 
+        // Generate CLAUDE.md for Claude Code context
+        try {
+          const generator = getClaudeMdGenerator();
+          await generator.writeToWorktree(worktreeResult.worktreePath, {
+            sessionName: assignment.agentName,
+            task: assignment.task.description,
+            branch: worktreeResult.branch,
+            worktreePath: worktreeResult.worktreePath,
+            repoRoot: plan.intent.repoPath,
+            baseBranch: worktreeResult.baseBranch,
+          });
+        } catch (claudeMdError) {
+          console.warn('[router] Failed to generate CLAUDE.md:', claudeMdError);
+        }
+
         // Create session
         const session = daemon.sessions.createSession({
           name: assignment.agentName,
@@ -665,6 +697,57 @@ export function createApiRouter(daemon: Daemon): Router {
         timestamp: new Date().toISOString(),
       });
     }
+  });
+
+  // ==========================================================================
+  // Configuration endpoints
+  // ==========================================================================
+
+  /**
+   * Set OpenAI API key for CLAUDE.md generation
+   */
+  router.post('/config/openai-key', (req: Request, res: Response) => {
+    try {
+      const { apiKey } = req.body;
+      
+      if (!apiKey || typeof apiKey !== 'string') {
+        res.status(400).json({
+          success: false,
+          error: 'apiKey is required',
+          timestamp: new Date().toISOString(),
+        });
+        return;
+      }
+
+      const generator = getClaudeMdGenerator();
+      generator.setApiKey(apiKey);
+
+      res.json({
+        success: true,
+        message: 'OpenAI API key configured. CLAUDE.md will now be generated using ChatGPT-4o.',
+        timestamp: new Date().toISOString(),
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: String(error),
+        timestamp: new Date().toISOString(),
+      });
+    }
+  });
+
+  /**
+   * Check if OpenAI is configured
+   */
+  router.get('/config/openai-key', (_req: Request, res: Response) => {
+    const generator = getClaudeMdGenerator();
+    res.json({
+      success: true,
+      data: {
+        configured: generator.isConfigured(),
+      },
+      timestamp: new Date().toISOString(),
+    });
   });
 
   // ==========================================================================

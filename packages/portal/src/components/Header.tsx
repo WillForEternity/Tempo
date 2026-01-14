@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Plus, Activity, GitBranch, AlertTriangle, Wand2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Plus, Activity, GitBranch, AlertTriangle, Wand2, Settings } from 'lucide-react';
 import { useStore } from '../store';
 import { OrchestrationWizard } from './OrchestrationWizard';
+import { SettingsModal } from './SettingsModal';
 import type { OrchestrationPlan } from '@tempo/shared';
 
 export function Header() {
   const { connected, sessions, overlaps, setShowNewSession, fetchSessions } = useStore();
   const [showOrchestrator, setShowOrchestrator] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const handleExecutePlan = async (plan: OrchestrationPlan) => {
     const response = await fetch('/api/orchestrate/execute', {
@@ -92,6 +94,15 @@ export function Header() {
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
+            onClick={() => setShowSettings(true)}
+            className="p-2 text-tempo-text-dim hover:text-tempo-text hover:bg-tempo-surface-2 rounded-lg transition-colors"
+            title="Settings"
+          >
+            <Settings className="w-5 h-5" />
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
             onClick={() => setShowOrchestrator(true)}
             className="flex items-center gap-2 px-4 py-2 bg-tempo-surface-2 text-tempo-text font-medium rounded-lg hover:bg-tempo-border transition-colors"
           >
@@ -117,6 +128,13 @@ export function Header() {
           onExecute={handleExecutePlan}
         />
       )}
+
+      {/* Settings Modal */}
+      <AnimatePresence>
+        {showSettings && (
+          <SettingsModal onClose={() => setShowSettings(false)} />
+        )}
+      </AnimatePresence>
     </header>
   );
 }

@@ -10,3 +10,4 @@ export { FileWatcher } from './core/file-watcher.js';
 export { OverlapDetector } from './core/overlap-detector.js';
 export { Orchestrator } from './core/orchestrator.js';
 export { IntegrationManager } from './core/integration-manager.js';
+export { ClaudeMdGenerator, getClaudeMdGenerator } from './core/claude-md-generator.js';
