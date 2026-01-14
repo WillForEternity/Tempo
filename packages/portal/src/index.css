@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #1e1f1c;
+  color: #f8f8f2;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e1f1c;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #49483e;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #75715e;
+}
+
+/* Selection */
+::selection {
+  background: #49483e;
+  color: #f8f8f2;
+}
+
+/* Focus styles */
+*:focus-visible {
+  outline: 2px solid #a6e22e;
+  outline-offset: 2px;
+}
+
+/* Diff styling */
+.diff-add {
+  background: rgba(166, 226, 46, 0.15);
+  color: #a6e22e;
+}
+
+.diff-remove {
+  background: rgba(249, 38, 114, 0.15);
+  color: #f92672;
+}

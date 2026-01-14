@@ -1,0 +1,36 @@
+{
+  "name": "@tempo/agentd",
+  "version": "0.1.0",
+  "description": "Tempo agent daemon - manages worktrees, sessions, and event streams",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "agentd": "./dist/cli.js"
+  },
+  "scripts": {
+    "dev": "tsx watch src/cli.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/cli.js",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "@tempo/shared": "0.1.0",
+    "chokidar": "^3.5.3",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "minimatch": "^9.0.3",
+    "nanoid": "^5.0.4",
+    "simple-git": "^3.21.0",
+    "ws": "^8.14.2",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/ws": "^8.5.10",
+    "tsx": "^4.6.2",
+    "typescript": "^5.3.3",
+    "vitest": "^1.0.4"
+  }
+}

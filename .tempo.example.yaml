@@ -1,0 +1,130 @@
+# Tempo Orchestrator Configuration
+# Copy to .tempo.yaml in your repository root to customize behavior
+
+# =============================================================================
+# Overlap Detection
+# =============================================================================
+overlap:
+  # Include default special files (lockfiles, migrations, etc.)
+  includeDefaults: true
+  
+  # Minimum severity to show notifications
+  # Options: info, warning, critical
+  notifySeverity: warning
+  
+  # Paths to ignore for overlap detection
+  ignorePaths:
+    - node_modules
+    - .git
+    - dist
+    - build
+    - coverage
+  
+  # Custom special files to watch
+  # These files get elevated attention when modified by multiple agents
+  specialFiles:
+    - pattern: "src/core/**"
+      reason: "Core library code"
+      severity: warning
+      category: custom
+    
+    - pattern: "**/middleware/**"
+      reason: "Middleware affects all requests"
+      severity: warning
+      category: custom
+
+# =============================================================================
+# Guardrails (Opt-in Safety Features)
+# =============================================================================
+guardrails:
+  # Enable command approval workflow
+  # When enabled, certain commands require human approval
+  enabled: false
+  
+  # Commands that are always auto-approved
+  autoApprove:
+    - read-only commands (ls, cat, grep, etc.)
+    - test commands (npm test, pytest, etc.)
+    - build commands (npm run build, cargo build, etc.)
+  
+  # Commands that require approval
+  requireApproval:
+    - package installs (npm install, pip install, etc.)
+    - database migrations
+    - pushes to protected branches
+    - deletions of files matching patterns
+  
+  # Protected branches that require approval for pushes
+  protectedBranches:
+    - main
+    - master
+    - production
+    - release/*
+  
+  # Patterns for files that require approval before deletion
+  protectedFilePatterns:
+    - "*.env*"
+    - "**/config/**"
+    - "**/migrations/**"
+
+# =============================================================================
+# Worktree Settings
+# =============================================================================
+worktree:
+  # Where to create worktrees (relative to repo root)
+  # Default: ../<repo-name>-worktrees
+  folder: null
+  
+  # Branch naming convention
+  # Available variables: {task}, {date}, {time}
+  branchPattern: "agent/{task}/{date}"
+  
+  # Automatically prune stale worktrees on daemon start
+  autoPrune: true
+
+# =============================================================================
+# Integration Settings
+# =============================================================================
+integration:
+  # Default target branch for integration
+  defaultTarget: main
+  
+  # Default merge method
+  # Options: merge, squash, rebase
+  defaultMethod: squash
+  
+  # Maximum commits behind before warning
+  maxBehindWarning: 10
+  
+  # Auto-mark sessions as "ready" when:
+  autoReady:
+    cleanWorktree: true
+    noConflicts: true
+    testsPass: false  # Requires test observation
+
+# =============================================================================
+# Orchestration Settings
+# =============================================================================
+orchestration:
+  # Default parallelism when decomposing tasks
+  # Options: sequential, parallel, auto
+  defaultParallelism: parallel
+  
+  # Maximum concurrent agent sessions
+  maxConcurrent: 5
+  
+  # Prefer isolated worktrees for independent tasks
+  preferIsolation: true
+
+# =============================================================================
+# Notifications
+# =============================================================================
+notifications:
+  # Show desktop notifications for these events
+  events:
+    - overlap.detected
+    - session.errored
+    - integration.ready
+  
+  # Sound for critical alerts
+  sound: false

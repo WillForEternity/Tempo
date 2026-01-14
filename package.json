@@ -1,0 +1,26 @@
+{
+  "name": "tempo-orchestrator",
+  "version": "0.1.0",
+  "description": "Developer-first agent supervisor - quiet, observational, frictionless",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:agentd\" \"npm run dev:portal\"",
+    "dev:agentd": "npm run dev -w @tempo/agentd",
+    "dev:portal": "npm run dev -w @tempo/portal",
+    "build": "npm run build -w @tempo/shared && npm run build -w @tempo/agentd && npm run build -w @tempo/portal",
+    "typecheck": "npm run typecheck -w @tempo/shared && npm run typecheck -w @tempo/agentd && npm run typecheck -w @tempo/portal",
+    "lint": "eslint packages --ext .ts,.tsx"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.55.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
